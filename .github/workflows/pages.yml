@@ -1,0 +1,47 @@
+# 사이트 자동 배포: index.html 이나 intro.mp4 가 바뀌면 GitHub Pages로 올려요.
+# GitHub Pages에는 네이버 서버(/api)가 없으므로, 배포본은 '이 기기에 저장' 방식으로 바꿔서 올려요.
+name: 사이트 배포 (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'intro.mp4', '.github/workflows/pages.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 배포본 만들기
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          cp index.html intro.mp4 _site/
+          OLD="const API_BASE=/^https?:\$/.test(location.protocol)?'/api':null;"
+          test "$(grep -cF "$OLD" _site/index.html)" = "1" || { echo "API_BASE 줄을 찾지 못했어요"; exit 1; }
+          sed -i "s#const API_BASE=/^https?:\\\$/.test(location.protocol)?'/api':null;#const API_BASE=null; /* GitHub Pages: 서버 없이 이 기기에 저장 */#" _site/index.html
+          grep -qF "const API_BASE=null;" _site/index.html || { echo "배포본 변환 실패"; exit 1; }
+          if grep -qE "KOSIS_API_KEY=|CLOVA_OCR_SECRET=" _site/index.html; then echo "비밀 값이 들어 있어요 · 배포 중단"; exit 1; fi
+          ls -l _site
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
+        
