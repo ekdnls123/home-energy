@@ -1891,7 +1891,13 @@ function normalizeState(){
   if(!/^\d{4}-\d{2}$/.test(state.month||''))state.month=BASE_YM;
   if(state.rateV!==RATE_VERSION&&state.rec){SOURCE.forEach(h=>{const r=state.rec[h.id];if(!r)return;UKEYS.forEach(u=>{const mm=r[u]||{};Object.keys(mm).forEach(ym=>{const e=mm[ym];if(e&&e.auto!==false&&isFinite(+e.use)&&canAutoCalc(u))e.amt=calc(u,h,+e.use,ym).total;});});});state.rateV=RATE_VERSION;try{if(getUser())localStorage.setItem(stateKey(),JSON.stringify(state));}catch(_){}}
 }
-normalizeState();
+/* 체험 계정: 기록이 하나도 없으면 예시 데이터를 바로 채우고, 예시가 없는 달이면 기록이 있는 마지막 달을 보여줘요 (직접 넣은 기록은 그대로 둬요) */
+function seedGuest(){
+  const u=getUser();if(!u||!u.guest)return;
+  if(!SOURCE.some(h=>hasAny(state.rec,h.id))){state=Object.assign(freshState(),{month:state.month,house:state.house,util:state.util,cmp:state.cmp,sample:true});normalizeState();}
+  const last=latestYm(state.house);if(state.month>last)state.month=last;
+}
+normalizeState();seedGuest();
 buildWindow();applyMonthMeta();
 function save(){commitWindow();try{localStorage.setItem(stateKey(),JSON.stringify(state));}catch(e){}syncSoon();}   /* 서버 계정이면 1초 뒤 서버에도 저장 */
 /* 로그인/로그아웃 시: 사용자별 저장 데이터로 전환 (처음 로그인하면 예시 데이터에서 시작) */
@@ -2243,7 +2249,9 @@ function renderPicker(){
 /* 현재 시스템 날짜 기준 '전달(지난달)' YYYY-MM · 1월이면 전년 12월 */
 function prevMonthYm(){const d=new Date(),y=d.getMonth()===0?d.getFullYear()-1:d.getFullYear(),m=d.getMonth()===0?12:d.getMonth();return y+'-'+String(m).padStart(2,'0');}
 /* 대시보드 진입 시 기본 월을 전달로 맞춤 (월 선택기·요약 카드·그래프·경고 모두 이 달 기준) */
-function enterLastMonth(){const ym=prevMonthYm();if(state.month!==ym)setMonth(ym);else{pickYear=+ym.slice(0,4);renderPicker();}}
+/* 처음 보여줄 달: 지난달. 체험 계정은 예시 데이터가 끝난 뒤라면 기록이 있는 마지막 달 */
+function startMonthYm(){const ym=prevMonthYm(),u=getUser();if(!u||!u.guest)return ym;const last=latestYm(state.house);return ym>last?last:ym;}
+function enterLastMonth(){const ym=startMonthYm();if(state.month!==ym)setMonth(ym);else{pickYear=+ym.slice(0,4);renderPicker();}}
 function setMonth(ym){commitWindow();state.month=ym;pickYear=+ym.slice(0,4);buildWindow();applyMonthMeta();save();renderAll();}
 function togglePicker(open){const p=$('#mpPop'),b=$('#mpBtn');open=open==null?p.hidden:open;if(open){pickYear=+state.month.slice(0,4);renderPicker();}p.hidden=!open;b.setAttribute('aria-expanded',open?'true':'false');}
 let rq=0;function scheduleRender(){cancelAnimationFrame(rq);rq=requestAnimationFrame(renderAll);}
@@ -3183,7 +3191,7 @@ function afterLogin(user){
   user=Object.assign({},user,{remember:rememberMe});
   try{localStorage.setItem(USER_KEY,JSON.stringify(user));sessionStorage.setItem(SESSION_KEY,'1');}catch(_){}
   state=loadState()||emptyState();
-  normalizeState();state.month=prevMonthYm();pickYear=+state.month.slice(0,4);buildWindow();applyMonthMeta();
+  normalizeState();state.month=prevMonthYm();seedGuest();pickYear=+state.month.slice(0,4);buildWindow();applyMonthMeta();
   try{localStorage.setItem(stateKey(),JSON.stringify(state));}catch(_){}
   renderAuth(user);renderAll();
   if(user.server){loadSyncMeta();pullNow(true);}
@@ -3697,7 +3705,7 @@ addEventListener('online',()=>fetchWx(region,true));
 addEventListener('offline',()=>{const c=wxCache[region];if(c){c.fail=true;c.why='offline';}updateSky(true);});
 
 /* ================= 13. 시작 ================= */
-{const ym=prevMonthYm();if(state.month!==ym){commitWindow();state.month=ym;pickYear=+ym.slice(0,4);buildWindow();applyMonthMeta();if(getUser())save();}}
+{const ym=startMonthYm();if(state.month!==ym){commitWindow();state.month=ym;pickYear=+ym.slice(0,4);buildWindow();applyMonthMeta();if(getUser())save();}}
 let theme=null;try{theme=localStorage.getItem(THEME_KEY);}catch(_){}
 applyTheme(theme?theme==='dark':!!(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches));
 buildStatic();
@@ -3827,7 +3835,7 @@ function renderGatePanel(){
   if(user&&user.nickname){
     wrap.innerHTML='';
     $('#gateTitle').textContent='어떤 요금부터 확인할까요?';
-    $('#gateSub').innerHTML='<span>'+esc(user.nickname)+'님 · '+(+prevMonthYm().slice(5,7))+'월분 기준</span><span class="gs-sep"> · </span><span>카드를 누르면 해당 항목 대시보드로 이동해요</span>';
+    $('#gateSub').innerHTML='<span>'+esc(user.nickname)+'님 · '+(+startMonthYm().slice(5,7))+'월분 기준</span><span class="gs-sep"> · </span><span>카드를 누르면 해당 항목 대시보드로 이동해요</span>';
     $('#gateAll').textContent=document.body.dataset.focus?'전체 대시보드로 돌아가기 →':'전체 대시보드 바로 보기 →';
     renderGateCards();
     return;
@@ -3858,7 +3866,7 @@ function renderGatePanel(){
         '<label class="ag-check"><input type="checkbox" name="agree"><span><b>[필수]</b> 개인정보(이메일·닉네임·요금 정보) 수집·이용에 동의합니다 · '+(API_BASE?'이 사이트 서버에 저장':'이 기기에만 저장')+'</span></label>'+
         '<p class="ag-err" id="gErr" aria-live="polite"></p>'+
         '<button type="submit" class="ag-primary">가입하고 시작하기 →</button></form>')+
-    '<p class="ag-note">처음에는 빈 상태로 시작해요 · 체험용 샘플 데이터는 로그인 후 ⚙️ 설정에서 직접 불러올 수 있어요</p>'+note+'</div></div>';
+    '<p class="ag-note">내 계정은 빈 상태로 시작해요 · 🎈 체험 계정에서는 샘플 데이터를 바로 볼 수 있어요</p>'+note+'</div></div>';
 }
 /* 로그인 완료 → 데이터 준비 → 지난달 기준으로 대시보드 진입 */
 function loginAndEnter(user){
