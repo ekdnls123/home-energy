@@ -2,7 +2,7 @@
 
 전기 · 수도 · 가스 요금을 한 화면에 모은 가정용 에너지 대시보드입니다. (청년도약 부트캠프 프로젝트)
 
-- **사이트 (GitHub Pages):** 저장소 오른쪽 *About* 또는 *Settings › Pages* 에 나오는 주소
+- **사이트 바로 열기:** https://ekdnls123.github.io/home-energy/ (`index.html`을 올리면 GitHub Actions가 자동으로 새로 배포해요)
 - 설치 없이 브라우저에서 바로 열리는 **HTML 파일 하나**로 동작해요.
 
 ## 주요 기능
