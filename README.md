@@ -3,6 +3,7 @@
 전기 · 수도 · 가스 요금을 한 화면에 모은 가정용 에너지 대시보드입니다. (청년도약 부트캠프 프로젝트)
 
 - **사이트 바로 열기:** https://ekdnls123.github.io/home-energy/ (`index.html`을 올리면 GitHub Actions가 자동으로 새로 배포해요)
+- **액션 오프닝 보기:** https://ekdnls123.github.io/home-energy/action.html (발표 첫 화면용 6초 영상 효과 · 스페이스바나 클릭으로 다시 재생)
 - 설치 없이 브라우저에서 바로 열리는 **HTML 파일 하나**로 동작해요.
 
 ## 주요 기능
@@ -21,10 +22,11 @@
 
 ## 폴더
 - `index.html`, `intro.mp4` — 사이트와 인트로 영상
+- `action.html` — 발표 첫 화면용 액션 오프닝
 - `우리집에너지_대시보드_발표_20분_*.pptx`, `우리집에너지_발표대본_20분_*.docx` — 20분 발표 PPT와 대본
 - `CLAUDE.md` — AI가 작업 전에 읽는 프로젝트 규칙
 - `.claude/skills/` — 반복 작업 매뉴얼 5개 (`chart-3d`, `input-validator`, `bill-scan`, `rate-table`, `ux-check`)
-- `.github/workflows/pages.yml` — `index.html`이나 `intro.mp4`가 바뀌면 GitHub Pages로 자동 배포
+- `.github/workflows/pages.yml` — `index.html`, `intro.mp4`, `action.html`이 바뀌면 GitHub Pages로 자동 배포
 
 ## 올리지 않은 것
 API 키 · 비밀번호 · 서버 설정 파일(`/etc/bill-scan.env`) · 사용자 데이터베이스는 이 저장소에 없어요.
