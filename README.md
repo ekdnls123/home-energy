@@ -20,9 +20,11 @@
 | 공식 통계(KOSIS) 비교 | 없음 | 서버가 매달 수집 |
 
 ## 폴더
-- `site/` — 사이트 (`index.html`, `intro.mp4`)
-- `발표자료/` — 20분 발표 PPT와 대본
-- `.github/workflows/pages.yml` — `site/`가 바뀌면 GitHub Pages로 자동 배포
+- `index.html`, `intro.mp4` — 사이트와 인트로 영상
+- `우리집에너지_대시보드_발표_20분_*.pptx`, `우리집에너지_발표대본_20분_*.docx` — 20분 발표 PPT와 대본
+- `CLAUDE.md` — AI가 작업 전에 읽는 프로젝트 규칙
+- `.claude/skills/` — 반복 작업 매뉴얼 5개 (`chart-3d`, `input-validator`, `bill-scan`, `rate-table`, `ux-check`)
+- `.github/workflows/pages.yml` — `index.html`이나 `intro.mp4`가 바뀌면 GitHub Pages로 자동 배포
 
 ## 올리지 않은 것
 API 키 · 비밀번호 · 서버 설정 파일(`/etc/bill-scan.env`) · 사용자 데이터베이스는 이 저장소에 없어요.
