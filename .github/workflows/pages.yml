@@ -5,7 +5,7 @@ name: 사이트 배포 (GitHub Pages)
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'intro.mp4', 'action.html', '.github/workflows/pages.yml']
+    paths: ['index.html', 'intro.mp4', '.github/workflows/pages.yml']
   workflow_dispatch:
 
 permissions:
@@ -30,7 +30,7 @@ jobs:
         run: |
           set -euo pipefail
           mkdir -p _site
-          cp index.html intro.mp4 action.html _site/
+          cp index.html intro.mp4 _site/
           OLD="const API_BASE=/^https?:\$/.test(location.protocol)?'/api':null;"
           test "$(grep -cF "$OLD" _site/index.html)" = "1" || { echo "API_BASE 줄을 찾지 못했어요"; exit 1; }
           sed -i "s#const API_BASE=/^https?:\\\$/.test(location.protocol)?'/api':null;#const API_BASE=null; /* GitHub Pages: 서버 없이 이 기기에 저장 */#" _site/index.html
